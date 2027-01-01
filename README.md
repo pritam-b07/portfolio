@@ -1,13 +1,38 @@
-# Mission 2027
+# Mission 2027 — RRB + SSC CGL
 
-Static, responsive RRB and SSC CGL preparation portfolio. No build, external script, backend or account is required. Serve the repository root using Netlify (publish directory `.`). The old portfolio is preserved in Git history; this site's home page is `index.html`.
+Responsive preparation portfolio with automatic study totals, scoring, question coverage,
+weighted accuracy, rolling/weekly/monthly analysis, adaptive routine, CBAT and applications.
+Railway and SSC paths are peers. ALP and Group D are excluded from the calendar.
 
-## Use
-- Open Settings & data and import the upgraded Railway Selection Mission 2027 workbook (`.xlsx`) or a Mission JSON backup.
-- The browser reads the Excel ZIP package locally using native APIs (current Chromium/Firefox/Safari with `DecompressionStream` support); no private records are committed, uploaded or transmitted.
-- Record study sessions, mock / sectional tests, application dates, topic progress, and CBAT T-scores. Score rules are configurable per test (RRB +1/-1/3, CGL Tier-I +2/-0.5 defaults; verify current CEN and Tier-II pattern).
-- Export a JSON backup regularly. Data is browser/profile/origin-specific and not encrypted or synced. Use the same site URL each time. Import replaces the current dataset after confirmation.
-- Recruitment calendar shows Railway Board draft CEN proposal months, not exam dates. Actual CENs govern age/qualification/medical criteria and eligibility. SSC dates are intentionally unspecified.
+## Deployment
 
-## Local testing
-Run `python -m http.server 8000` from the repository root and open `http://localhost:8000`. No credentials or external dependencies are required.
+The GitHub `master` branch is the Netlify site source. No build step is required.
+The initial deployment runs in **local mode** while Supabase provisioning is pending; existing
+browser data remains under `mission2027.v1`. Never commit a personal workbook or JSON backup.
+
+### Activate multi-user cloud mode
+
+1. Create a dedicated Supabase project. Apply
+   `supabase/migrations/202701010001_mission_workspaces.sql` using the SQL editor or CLI.
+2. Enable email/password sign-up and email confirmation in Authentication. Set Site URL
+   to `https://pritambiswas.netlify.app/` and allow that exact URL as a redirect.
+   Configure appropriate production SMTP and review auth rate limits.
+3. In `mission-config.js`, use the project URL and **publishable** key, and set
+   `requireAuth: true`. Never place a service-role/secret key in this repository.
+4. Deploy. Verify two independent test accounts can sign up, sign in, save and retrieve only
+   their own data; confirm anonymous and cross-account requests are denied. Verify recovery
+   links, sync conflict handling and sign-out before using real data.
+5. After signing in, import a private workbook/JSON backup, or explicitly transfer the
+   existing browser workspace from Settings. The old local workspace is not automatically
+   uploaded or erased. Remove it only after verifying a successful cloud save and backup.
+
+The database stores one versioned JSON workspace per authenticated user (including study,
+mocks, sections, CBAT, applications, syllabus and preferences), protected by PostgreSQL
+row-level security. Revision-checked updates detect concurrent edits. On conflict or network
+failure, export a JSON backup before reloading; do not assume that unsaved changes are synced.
+The Supabase JS 2.49.4 browser SDK is bundled in vendor/ under its MIT license.
+
+RRB default +1/−1/3 and SSC CGL Tier-I +2/−0.5; adjust scoring to the actual notice/test.
+Time benchmarks are editable planning defaults, not verified 2027 exam durations.
+Monthly personal milestones and weekly goals mirror the workbook; allocation includes English
+for SSC CGL, so subject baselines intentionally differ from the railway-only workbook.
