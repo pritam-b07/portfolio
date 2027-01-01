@@ -70,7 +70,10 @@ loads it after sign-in; identical bundled defaults are available until configure
 or if unavailable. The catalog stores prior-cycle patterns (not confirmed 2027
 rules), including source URLs and rational penalty numerators/denominators.
 New mock records derive whole right/wrong counts from the entered raw score
-and attempts, accepting two-decimal rounding but rejecting impossible combinations.
+and attempts. Entered raw marks (including negatives and decimals) are retained;
+counts are rounded as in the original Excel tracker, estimated counts are labelled,
+and out-of-range scores are rejected. Apply the raw-score comparison migration
+for consistent community averages.
 Custom patterns are required for unknown or shortened tests. Original historical
 records remain editable with their recorded counts and rules. Actual time taken
 cannot be inferred; it remains optional. Score snapshots store the selected pattern
