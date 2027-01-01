@@ -35,3 +35,17 @@ RRB default +1/−1/3 and SSC CGL Tier-I +2/−0.5; adjust scoring to the actual
 Time benchmarks are editable planning defaults, not verified 2027 exam durations.
 Monthly personal milestones and weekly goals mirror the workbook; allocation includes English
 for SSC CGL, so subject baselines intentionally differ from the railway-only workbook.
+
+## Profiles and community comparison
+
+Private profile fields are stored in the existing owner-only workspace. Show profile data
+only to its owner; the opt-in comparison feature exposes only a chosen display name and
+aggregate metrics. Imports and study-data resets retain the active account's profile.
+To activate comparisons on the live Supabase project, run
+`supabase/migrations/202701020001_xampilot_comparisons.sql` in the SQL Editor.
+This adds a restricted, read-only comparison RPC, not a public table. Authenticated users
+must opt in with a display name before retrieving others' opted-in summaries.
+Study totals span all subjects; mock metrics can be filtered by exam over 7/30/90 days
+(IST). Records are self-reported, not official scores. Turning sharing off and syncing the
+profile removes the user from future comparison requests. Test with two real consented
+test accounts before broader release. The original private workspace RLS is unchanged.
