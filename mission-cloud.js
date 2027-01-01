@@ -11,9 +11,20 @@
   const root = () => location.origin + location.pathname;
   const show = (id, visible) => $(id).hidden = !visible;
   const status = (label, cls='') => { const node=$('syncStatus'); if(node){node.textContent=label;node.className='sync-state '+cls;} };
-  function header(){let ei=$('accountInfo');if(!ei)return;if(!enabled){ei.replaceChildren();return;}if(!$('headerDisplayName')){ei.innerHTML='<button class="header-account" data-page="profile" aria-label="My profile"><span id="headerAvatar" class="header-avatar"></span><span class="header-account-copy"><strong id="headerDisplayName">My account</strong><span id="syncStatus" class="sync-state"></span></span></button>';}
+  function closeAccountMenu(focus=false){const menu=$('accountDropdown'),toggle=$('accountToggle');if(!menu||!toggle)return;menu.hidden=true;toggle.setAttribute('aria-expanded','false');if(focus)toggle.focus();}
+  function header(){let ei=$('accountInfo');if(!ei)return;if(!enabled){ei.replaceChildren();return;}if(!$('headerDisplayName')){
+    ei.innerHTML='<button type="button" id="accountToggle" class="header-account" aria-label="Account menu" aria-expanded="false" aria-controls="accountDropdown"><span id="headerAvatar" class="header-avatar"></span><span class="header-account-copy"><strong id="headerDisplayName">My account</strong><span id="syncStatus" class="sync-state"></span></span><span class="account-chevron" aria-hidden="true"></span></button><div id="accountDropdown" class="account-dropdown" hidden><button type="button" data-page="profile"><span class="account-menu-icon" aria-hidden="true">⚙</span>Account Settings</button><button type="button" class="account-menu-logout" data-action="cloud-signout"><span class="account-menu-icon" aria-hidden="true">↪</span>Log Out</button></div>';
+    const toggle=$('accountToggle'),menu=$('accountDropdown');
+    toggle.addEventListener('click',()=>{const open=menu.hidden;menu.hidden=!open;toggle.setAttribute('aria-expanded',String(open));});
+    toggle.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();menu.hidden=false;toggle.setAttribute('aria-expanded','true');menu.querySelector('button')?.focus();}});
+    menu.addEventListener('keydown',e=>{const items=[...menu.querySelectorAll('button')],i=items.indexOf(document.activeElement);if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();let next=e.key==='Home'?0:e.key==='End'?items.length-1:(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;items[next]?.focus();}});
+    menu.addEventListener('click',e=>{if(e.target.closest('button'))closeAccountMenu(true);});
+    ei.onfocusout=e=>{if(e.relatedTarget&&!ei.contains(e.relatedTarget))closeAccountMenu();};
+  }
     if(!dirty&&!conflict)status('Cloud synced');else if(conflict)status('Conflict · export backup','error');else if(!$('syncStatus').textContent)status('Sync pending','warn');
     $('storageMode').textContent='Private cloud workspace';$('storageHint').textContent='Saved to your Supabase account.';hooks.identityHeader?.();}
+  document.addEventListener('click',e=>{if(!$('accountInfo')?.contains(e.target))closeAccountMenu();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('accountDropdown')&&!$('accountDropdown').hidden){e.preventDefault();closeAccountMenu(true);}});
 
   function message(text, bad=false){let node=$('authMessage');if(node){node.textContent=text;node.className='auth-message'+(bad?' error':'');node.hidden=false;}}
   const loginShell = (title, desc, content, links='') => `<div class="auth-brand"><div class="mark">X<span>P</span></div><div class="eyebrow">XAMPILOT</div><h1>Your preparation, organised.</h1><p>A professional workspace for RRB and SSC CGL, with study analytics and secure personal accounts.</p><ul><li>Track common and exam-specific preparation</li><li>Measure performance automatically</li><li>Access your records across devices</li></ul></div><div class="auth-panel"><section class="auth-box"><h2>${title}</h2><p>${desc}</p><div id="authMessage" class="auth-message" role="status" hidden></div>${content}<div class="auth-links">${links}</div></section></div>`;
