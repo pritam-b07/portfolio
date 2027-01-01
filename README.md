@@ -78,3 +78,7 @@ Custom patterns are required for unknown or shortened tests. Original historical
 records remain editable with their recorded counts and rules. Actual time taken
 cannot be inferred; it remains optional. Score snapshots store the selected pattern
 ID and source with each record so later catalog changes do not rewrite history.
+
+### Preferred exams and expanded shared catalog (January 2027)
+
+Apply `supabase/migrations/202701020005_xampilot_preferred_exams.sql` once in the Supabase SQL Editor. This idempotent migration creates or expands the authenticated read-only shared `exam_patterns` catalog, adds subject presets, and preserves confirmed entries and all user workspace data. It can also be applied if the earlier exam-pattern migration was not run. Existing users choose their preferred exams in My profile and save. New mock/section records are restricted to those choices; historical exams remain visible and may be edited. Custom exam names and remembered uniform-marking patterns are stored privately in the existing per-user profile JSON payload. Exam cycles and variable-weight papers must be verified against their own notification. Pending patterns need the actual mock's scoring rules; the app never infers correct/wrong counts from mixed marking schemes. The bundled reference catalog keeps the UI usable before database migration, and authenticated database rows take priority when available.

@@ -111,6 +111,6 @@
     });
     dialog.showModal();password.focus();
   }
-  async function examPatterns(){if(!ready||!account)throw Error('Sign in first.');const ticket=generation;const r=await client.from('exam_patterns').select('id,exam,stage,total,marks,penalty_numerator,penalty_denominator,duration,source,source_url,status,note,sort_order').order('sort_order',{ascending:true});if(r.error)throw r.error;if(ticket!==generation||!ready)throw Error('Account changed.');return r.data;}
+  async function examPatterns(){if(!ready||!account)throw Error('Sign in first.');const ticket=generation;const r=await client.from('exam_patterns').select('*').order('sort_order',{ascending:true});if(r.error)throw r.error;if(ticket!==generation||!ready)throw Error('Account changed.');return r.data;}
   window.MissionCloud={enabled,configured,start,save,retry,reload,signOut,accountInfo,header,compare,openDeleteProfile,examPatterns};
 })();
