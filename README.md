@@ -1,4 +1,4 @@
-# Mission 2027 — RRB + SSC CGL
+# XamPilot — RRB + SSC CGL
 
 Responsive preparation portfolio with automatic study totals, scoring, question coverage,
 weighted accuracy, rolling/weekly/monthly analysis, adaptive routine, CBAT and applications.
@@ -7,17 +7,16 @@ Railway and SSC paths are peers. ALP and Group D are excluded from the calendar.
 ## Deployment
 
 The GitHub `master` branch is the Netlify site source. No build step is required.
-The initial deployment runs in **local mode** while Supabase provisioning is pending; existing
-browser data remains under `mission2027.v1`. Never commit a personal workbook or JSON backup.
+The deployment now uses **authenticated cloud mode**. Existing local browser data remains under `mission2027.v1` on its original origin; transfer it explicitly after backup. Never commit a personal workbook or JSON backup.
 
 ### Activate multi-user cloud mode
 
 1. Create a dedicated Supabase project. Apply
    `supabase/migrations/202701010001_mission_workspaces.sql` using the SQL editor or CLI.
 2. Enable email/password sign-up and email confirmation in Authentication. Set Site URL
-   to `https://pritambiswas.netlify.app/` and allow that exact URL as a redirect.
-   Configure appropriate production SMTP and review auth rate limits.
-3. In `mission-config.js`, use the project URL and **publishable** key, and set
+   to `https://xampilot.netlify.app/` and allow that exact URL as a redirect.
+   Configure production SMTP and review auth rate limits before inviting users. The default email service is restricted to project team members.
+3. `mission-config.js` contains the project URL and **publishable** key with
    `requireAuth: true`. Never place a service-role/secret key in this repository.
 4. Deploy. Verify two independent test accounts can sign up, sign in, save and retrieve only
    their own data; confirm anonymous and cross-account requests are denied. Verify recovery
