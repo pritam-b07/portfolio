@@ -49,3 +49,15 @@ Study totals span all subjects; mock metrics can be filtered by exam over 7/30/9
 (IST). Records are self-reported, not official scores. Turning sharing off and syncing the
 profile removes the user from future comparison requests. Test with two real consented
 test accounts before broader release. The original private workspace RLS is unchanged.
+
+## Self-service account deletion
+
+Apply `supabase/migrations/202701020002_xampilot_delete_account.sql` in the SQL
+Editor to activate the Delete profile control in Account Settings. Running the
+migration only creates a function; it does not erase existing data. The user must
+re-enter their password and type DELETE. The restricted database function checks
+the caller's identity, live session and recent password authentication before
+deleting only that caller's Auth account. Its workspace cascades automatically.
+The local session is cleared; previously exported copies and infrastructure
+backups are not erased by this operation. No service-role key is exposed to the
+browser. Test with a disposable account, never an active user's account.
