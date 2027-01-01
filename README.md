@@ -61,3 +61,17 @@ deleting only that caller's Auth account. Its workspace cascades automatically.
 The local session is cleared; previously exported copies and infrastructure
 backups are not erased by this operation. No service-role key is exposed to the
 browser. Test with a disposable account, never an active user's account.
+
+## Automatic mock entry and exam patterns
+
+Run `supabase/migrations/202701020003_xampilot_exam_patterns.sql` in the project SQL
+Editor. It installs a shared, authenticated read-only reference table. The client
+loads it after sign-in; identical bundled defaults are available until configured
+or if unavailable. The catalog stores prior-cycle patterns (not confirmed 2027
+rules), including source URLs and rational penalty numerators/denominators.
+New mock records derive whole right/wrong counts from the entered raw score
+and attempts, accepting two-decimal rounding but rejecting impossible combinations.
+Custom patterns are required for unknown or shortened tests. Original historical
+records remain editable with their recorded counts and rules. Actual time taken
+cannot be inferred; it remains optional. Score snapshots store the selected pattern
+ID and source with each record so later catalog changes do not rewrite history.
