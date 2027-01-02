@@ -505,3 +505,12 @@ footer { border-color:#e5e7df; color:#6a7670; }
 @media(max-width:860px){:root{--sidebar:246px;}.dash-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px;}.dash-column{gap:13px;}.dash-column .card{padding:15px;}.exam-cards{grid-template-columns:1fr;}.dash-study{padding:18px;min-height:200px;}.dash-progress-body{grid-template-columns:1fr;justify-items:center;}.orbit-legend{width:100%;}.topbar{min-height:65px;}.dash-greeting{margin-bottom:16px;}}
 @media(max-width:620px){.dash-grid{grid-template-columns:1fr;}.dash-column .card{padding:16px;}.dash-study{padding:20px;}.dash-progress-body{grid-template-columns:150px minmax(0,1fr);gap:14px;justify-items:start;}.progress-orbits{width:150px;height:150px;}.exam-cards{grid-template-columns:repeat(2,minmax(0,1fr));}.exam-symbol{width:31px;height:34px;}.exam-tile{padding:7px;gap:7px;}.dash-greeting .btn{font-size:11px;padding:8px 10px;}.dash-history{margin-top:14px;}.dash-greeting h1{font-size:26px;}.topbar{min-height:61px;}.dash-big{font-size:44px;}}
 @media(max-width:380px){.exam-cards{grid-template-columns:1fr;}.dash-progress-body{grid-template-columns:135px minmax(0,1fr);gap:8px;}.progress-orbits{width:135px;height:135px;}.orbit-center b{font-size:19px;}.dash-total strong{font-size:20px;}}
+
+/* Approved XamPilot navigation-arrow identity. */
+.mark { background:transparent url("xampilot-mark.svg") center/contain no-repeat; border-radius:0; box-shadow:none; }
+.brand { gap:10px; }
+.brand b,.auth-wordmark b { color:#e9ad48; }
+.auth-logo { display:flex; align-items:center; gap:13px; margin-bottom:26px; }
+.auth-logo .mark { margin:0; width:58px; height:58px; }
+.auth-wordmark { font-family:var(--heading); font-size:clamp(27px,3.2vw,42px); font-weight:800; line-height:1; letter-spacing:-.05em; color:#fff; }
+@media(max-width:620px) { .auth-logo { margin-bottom:16px; gap:9px; } .auth-logo .mark { width:42px; height:42px; } .auth-wordmark { font-size:29px; } }
