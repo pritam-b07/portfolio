@@ -1,12 +1,12 @@
 # XamPilot — RRB + SSC CGL
 
 Responsive preparation portfolio with automatic study totals, scoring, question coverage,
-weighted accuracy, rolling/weekly/monthly analysis, adaptive routine, CBAT and applications.
+weighted accuracy, rolling/weekly/monthly analysis, adaptive routine, CBAT and shared study resources.
 Railway and SSC paths are peers. ALP and Group D are excluded from the calendar.
 
 ## Deployment
 
-The GitHub `master` branch is the Netlify site source. No build step is required.
+The GitHub `master` branch is the Netlify site source. Netlify runs the configured npm build step.
 The deployment now uses **authenticated cloud mode**. Existing local browser data remains under `mission2027.v1` on its original origin; transfer it explicitly after backup. Never commit a personal workbook or JSON backup.
 
 ### Activate multi-user cloud mode
@@ -82,3 +82,19 @@ ID and source with each record so later catalog changes do not rewrite history.
 ### Preferred exams and expanded shared catalog (January 2027)
 
 Apply `supabase/migrations/202701020005_xampilot_preferred_exams.sql` once in the Supabase SQL Editor. This idempotent migration creates or expands the authenticated read-only shared `exam_patterns` catalog, adds subject presets, and preserves confirmed entries and all user workspace data. It can also be applied if the earlier exam-pattern migration was not run. Existing users choose their preferred exams in My profile and save. New mock/section records are restricted to those choices; historical exams remain visible and may be edited. Custom exam names and remembered uniform-marking patterns are stored privately in the existing per-user profile JSON payload. Exam cycles and variable-weight papers must be verified against their own notification. Pending patterns need the actual mock's scoring rules; the app never infers correct/wrong counts from mixed marking schemes. The bundled reference catalog keeps the UI usable before database migration, and authenticated database rows take priority when available.
+
+
+## Shared Resources (Phase 1)
+Apply `supabase/migrations/202701020007_xampilot_resources.sql` in the existing project
+before deploying the Resources UI. The migration creates only new tables/functions,
+sets RLS, and inserts verified source links. Do not issue service-role credentials to
+the frontend. Grant the dedicated resource-publishing role by looking up the intended
+administrator's verified Auth user UUID, then inserting that UUID into
+`public.xampilot_resource_admins` via the SQL editor. This role does not grant access
+to other users' workspaces or progress. Administrators can unpublish instead of deleting.
+
+Regular users can browse published entries and save private bookmarks and reading status.
+Resources are server-filtered and paginated (20 per page). Links to candidate response
+sheets and notices are explicitly distinguished from public question papers. Only link
+to authorized public material. Seed entries are manually curated; scheduled news ingestion
+and generated summaries are not included in Phase 1. CBAT history is accessible in Daily study.
