@@ -215,18 +215,76 @@ function submitSmartMock(e){
  if(f.custom.checked&&f.remember.checked)rememberPersonalPattern(row,row.subject||'');persist();$('dialog').close();render();toast('Mock saved');
 }
 
-// Study subjects use the union of available papers/stages for the chosen exam.
-// Additional prior-cycle syllabuses where the shared scoring catalog has no section metadata:
-// RRB Section Controller CEN 04/2025, section 13.1 (rrbcdg.gov.in/uploads/2025/04-SCTRL/CEN042024-SectionController.pdf).
-// WBPSC Clerkship 2023, Advertisement 13/2023, p. 11 (psc.wb.gov.in/Download?param1=An_20231204154303_Clerkship.pdf&param2=advertisement).
-const studySyllabusAdditions={
- 'RRB Section Controller':['Analytical and Mathematical Capability','Logical Capability','Mental Reasoning'],
- 'WBPSC Clerkship':['English','General Studies','Arithmetic','Bengali','Hindi','Urdu','Nepali','Santali','Computer Awareness','Typing'],
- 'SSC CGL':['Statistics','Finance & Economics']
-};
+// Study syllabus is independent of scoring sections: a topic can be studied without
+// being a separately scored paper. Each reviewed list cites the recruitment cycle.
+const studySyllabuses=Object.create(null);
+const rrb='https://www.rrbcdg.gov.in/uploads/';
+const ssc='https://ssc.gov.in/api/attachment/uploads/masterData/';
+const wd='https://psc.wb.gov.in/Download?';
+const core=['Mathematics','Reasoning','General Awareness'];
+const generalTopics=['Current Affairs','History & Culture','Geography','Indian Polity','Economics','Science & Technology','Environment'];
+const scienceTopics=['Physics','Chemistry','Biology'];
+const four=[...core,'English'];
+const group=(label,items)=>({label,items});
+const cg=(items)=>group('Core subjects',items);
+const ga=group('General Awareness — study areas',generalTopics);
+const gs=group('General Science — study areas',scienceTopics);
+const skills=(items)=>group('Skill / aptitude practice (where applicable)',items);
+function syllabus(names,cycle,url,groups){for(const exam of names)studySyllabuses[exam]={cycle,url,groups};}
+const jeSource=rrb+'2025/05-JE/052025JE-CEN.pdf';
+const jeCommon=[...core,'General Science','Computer Awareness','Environment & Pollution'];
+syllabus(['RRB JE'],'CEN 05/2025',jeSource,[
+ cg(jeCommon),ga,gs,
+ group('Technical — Electronics & Allied',[ 'Electronic Components & Materials','Electronic Devices & Circuits','Digital Electronics','Linear Integrated Circuits','Microprocessors & Microcontrollers','Electronic Measurements','Communication Engineering','Data Communication & Networks','Computer Programming','Basic Electrical Engineering']),
+ group('Technical — Civil & Allied',['Civil & Allied Engineering','Civil Engineering Mechanics','Building Materials & Construction','Building Drawing & Maintenance','Concrete Technology','Surveying','Structural Engineering','Geotechnical Engineering','Transportation Engineering']),
+ group('Technical — Electrical & Allied',['Electrical & Allied Engineering','Circuit Theory','Magnetic Circuits','AC Fundamentals','Electrical Measurements','Electrical Machines','Power Generation, Transmission & Distribution','Estimation & Costing','Electrical Energy Utilization','Basic Electronics']),
+ group('Technical — Mechanical & Allied',['Mechanical & Allied Engineering','Mechanical Engineering Mechanics','Material Science','Strength of Materials','Machining & Manufacturing','Thermal Engineering'])
+]);
+syllabus(['RRB CMA'],'CEN 05/2025',jeSource,[cg(jeCommon),ga,gs,group('Technical — CMA',['Chemical & Metallurgical Science (CMA)'])]);
+syllabus(['RRB Section Controller'],'CEN 04/2025',rrb+'2025/04-SCTRL/CEN042024-SectionController.pdf',[
+ group('Analytical & mathematical capability',['Analytical and Mathematical Capability','Mathematics','Data Analysis & Interpretation']),
+ group('Logical capability',['Logical Capability','Logical Reasoning','Reading Comprehension']),
+ group('Mental reasoning',['Mental Reasoning']),skills(['CBAT'])
+]);
+const techSource=rrb+'2025/02-TECH/022025-CEN_updated.pdf';
+syllabus(['RRB Technician Grade I'],'CEN 02/2025',techSource,[cg([...core,'Computer Awareness','Basic Science & Engineering']),ga,group('Basic Science & Engineering — study areas',['Physics Fundamentals','Electricity & Magnetism','Basic Electronics','Digital Electronics','Electronic Devices & Circuits','Microprocessors & Microcontrollers','Electronic Measurements'])]);
+syllabus(['RRB Technician Grade III'],'CEN 02/2025',techSource,[cg([...core,'General Science']),ga,gs]);
+const ntpcSource=rrb+'2024/05-NTPCG/Detailed%20CEN%2005-2024%20NTPC.pdf';
+const ntpcGA=group('General Awareness — study areas',[...generalTopics,'General Science','Computer Awareness','Sports','Indian Transport Systems','Government Schemes']);
+syllabus(['RRB NTPC Graduate'],'CEN 05/2024',ntpcSource,[cg(core),ntpcGA,skills(['CBAT','Typing'])]);
+syllabus(['RRB Station Master'],'CEN 05/2024 (NTPC Station Master)',ntpcSource,[cg(core),ntpcGA,skills(['CBAT'])]);
+syllabus(['RRB NTPC Under Graduate'],'CEN 07/2025',rrb+'2025/07-NTPCUG/072025NTPCUG-CEN.pdf',[cg(core),ntpcGA,skills(['Typing'])]);
+syllabus(['RRB Isolated Categories'],'CEN 08/2025',rrb+'2025/08-ISOL/082025-ISOL_CEN.pdf',[cg([...core,'General Science','Professional Ability (post-specific)']),ga,gs,group('Junior Translator / Hindi only',['Hindi','English','Translation Practice'])]);
+syllabus(['RRB Paramedical'],'CEN 03/2025',rrb+'2025/03-PMED/CEN%2003_2025.pdf',[cg([...core,'General Science','Professional Ability (post-specific)']),ga,gs]);
+syllabus(['RRB ALP'],'CEN 01/2026 (Part B) / CEN 01/2025',rrb+'2026/01-ALP/012026ALP-CEN.pdf',[cg([...core,'General Science','Basic Science & Engineering']),gs,group('CBT-2 Part B — trade syllabus',['Trade Theory (chosen trade)']),skills(['CBAT'])]);
+syllabus(['RRB Group D / Level 1'],'CEN 08/2024',rrb+'2024/08-LVL1/CEN%202024-08%20Level-1.pdf',[cg([...core,'General Science']),ga,gs]);
+syllabus(['RPF Constable'],'CEN RPF 02/2024',rrb+'2024/RPF02-CONS/CEN%202024-02%20RPF-Const.pdf',[cg(core),ga]);
+syllabus(['RPF Sub-Inspector'],'CEN RPF 01/2024',rrb+'rpf202401/CEN%202024-01%20RPF-SI.pdf',[cg(core),ga]);
+const sscGA=group('General Awareness — study areas',['Current Affairs','History & Culture','Geography','Indian Polity','Economics','Science & Technology']);
+syllabus(['SSC CGL'],'CGL 2026',ssc+'NoticeBoards/Notice_of_adv_cgl_2026.pdf',[cg([...four,'Computer Awareness']),sscGA,group('Tier-II post-specific papers',['Statistics','Finance & Economics','Accounting']),skills(['Data Entry Speed Test (DEST)'])]);
+syllabus(['SSC CHSL'],'SSC published CHSL scheme',ssc+'Static/CHSL.pdf',[cg([...four,'Computer Awareness']),sscGA,skills(['Typing','Data Entry Skill Test'])]);
+syllabus(['SSC MTS & Havaldar'],'MTS 2025',ssc+'NoticeBoards/Notice_of_adv_mts_2025.pdf',[cg(four),sscGA]);
+syllabus(['SSC CPO'],'CPO 2025',ssc+'NoticeBoards/Notice_of_adv_capf_2025.pdf',[cg(four),sscGA]);
+syllabus(['SSC Stenographer Grade C & D'],'Stenographer 2026',ssc+'NoticeBoards/Notice_of_adv_steno_2026.pdf',[cg(['Reasoning','General Awareness','English']),sscGA,skills(['Stenography — English','Stenography — Hindi'])]);
+syllabus(['SSC JE'],'JE 2025',ssc+'NoticeBoards/Notice_of_adv_je_2025.pdf',[cg(['Reasoning','General Awareness']),sscGA,group('Engineering paper — choose your discipline',['Civil & Structural Engineering','Electrical Engineering','Mechanical Engineering'])]);
+syllabus(['WBPSC Clerkship'],'Advt. 13/2023',wd+'param1=An_20231204154303_Clerkship.pdf&param2=advertisement',[cg(['English','Arithmetic','General Studies']),group('General Studies — study areas',['Current Affairs','General Science','Indian History','Indian Geography']),group('Part II — language and writing',['Bengali','Hindi','Urdu','Nepali','Santali','Report Writing','Precis & Summary','Translation Practice']),skills(['Computer Awareness','Typing'])]);
+syllabus(['WBPSC Food SI'],'Advt. 04/2023',wd+'param1=An_20230822152428_Advt4-2023SIfood.pdf&param2=advertisement',[cg(['General Studies','Arithmetic']),group('General Studies — study areas',['Current Affairs','General Science','Indian History','Indian Geography','Mental Ability'])]);
+syllabus(['WBPSC WBCS'],'WBCS 2025 onward (published scheme)',wd+'param1=20250425162408_S_S_WBCS2025.pdf&param2=advertisement',[cg(['General Studies','CSAT / General Studies II']),group('Study areas',['Current Affairs','History & Culture','Geography','Indian Polity','Economics','Environment','General Science','Mathematics','Reasoning','Reading Comprehension']),group('Mains preparation',['English','Bengali','Nepali','Essay','Optional Subject (where applicable)'])]);
+syllabus(['UPSC Civil Services (IAS / IPS)'],'CSE 2026','https://upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf',[cg(['General Studies','CSAT']),group('General Studies — study areas',['Current Affairs','History & Culture','Geography','Indian Polity & Governance','Economics','Environment & Biodiversity','General Science','Science & Technology','International Relations','Social Justice & Society','Internal Security','Disaster Management','Ethics & Integrity']),group('CSAT — study areas',['Mathematics','Reasoning','Reading Comprehension','Data Interpretation']),group('Mains papers',['Essay','English','Indian Language (qualifying)','Optional Subject — Paper I','Optional Subject — Paper II'])]);
+syllabus(['IBPS CSA / Clerk'],'CRP CSA XV (2025)','https://www.ibps.in/wp-content/uploads/DetailedNotification_CRP_CSA_XV_Final_for_Website_1.8.2025-1.pdf',[cg(['English','Mathematics','Reasoning','General / Financial Awareness'])]);
+syllabus(['IBPS PO / MT'],'CRP PO/MT XV (2025)','https://www.ibps.in/wp-content/uploads/Process-for-Arriving-at-Standard-Scores-in-the-Online-CWE-After-ME-3.pdf',[cg(['English','Mathematics','Reasoning','Data Analysis & Interpretation','Banking / Economy / Financial Awareness']),group('Descriptive paper',['Letter Writing','Essay'])]);
+const ibpsRrb='https://www.ibps.in/wp-content/uploads/CRP-RRBs-XIV_Final_AD_31.08.25.pdf';
+syllabus(['IBPS RRB Office Assistant','IBPS RRB Officer Scale I'],'CRP RRB XIV (2025)',ibpsRrb,[cg(['Mathematics','Reasoning','General Awareness','Computer Awareness','English','Hindi'])]);
+syllabus(['SBI PO'],'CRPD/PO/2024-25/22','https://sbi.co.in/documents/77530/43947057/261220241932-1_Detailed_Adv.2024_27.12.2024.pdf',[cg(['English','Mathematics','Reasoning','Computer Awareness','Data Analysis & Interpretation','Banking / Economy / General Awareness']),group('Descriptive communication',['Email Writing','Report Writing','Situation Analysis','Precis Writing'])]);
+function studySyllabus(exam){
+ const key=canonicalExam(exam),review=studySyllabuses[key];
+ if(review)return review;
+ // Unreviewed existing section metadata is clearly distinguished from a researched syllabus.
+ const items=[...new Set(patternCatalog.filter(p=>examMatches(p.exam,key)).flatMap(p=>Object.keys(p.sections||{})))];
+ return {cycle:'',url:'',groups:items.length?[group('Existing exam sections (not yet syllabus-reviewed)',items)]:[]};
+}
 function studyCatalogSubjects(exam){
- const key=canonicalExam(exam);
- return [...new Set([...patternCatalog.filter(p=>examMatches(p.exam,key)).flatMap(p=>Object.keys(p.sections||{})),...((Object.hasOwn(studySyllabusAdditions,key)&&studySyllabusAdditions[key])||[])])].filter(Boolean);
+ return [...new Set(studySyllabus(exam).groups.flatMap(g=>g.items))];
 }
 function studyPreviousSubjects(exam){
  return [...new Set([...cleanPersonalPatterns(state.profile?.personalPatterns).filter(p=>examMatches(p.exam,exam)).map(p=>p.subject),...state.study.filter(r=>r.exam&&examMatches(r.exam,exam)).map(r=>r.subject)].filter(x=>typeof x==='string'&&x.trim()))];
@@ -239,8 +297,11 @@ function studySubjectControl(exam,old=null){
  const preserved=same&&old.subject?[old.subject]:[];
  if(!exam&&!legacy)return '<label class="field">Subject<select name="subject" disabled required><option value="">Choose an exam first</option></select></label>';
  if(legacy||catalog.length){
-  const opts=[...new Set([...(legacy?subjects:catalog),...preserved])];
-  return `<label class="field">Subject<select name="subject" required><option value="">Select subject</option>${mockOptions(opts,same?old.subject:'')}</select></label>`;
+  const selected=same?old.subject:'',syll=studySyllabus(exam);
+  const seen=new Set(),groups=legacy?[group('Previous study categories',subjects)]:syll.groups;
+  const options=groups.map(g=>{const items=g.items.filter(x=>!seen.has(x)&&seen.add(x));return items.length?`<optgroup label="${esc(g.label)}">${mockOptions(items,selected)}</optgroup>`:'';}).join('');
+  const historical=preserved.filter(x=>!seen.has(x));
+  return `<label class="field">Subject<select name="subject" required><option value="">Select subject</option>${options}${historical.length?`<optgroup label="Previously recorded subject">${mockOptions(historical,selected)}</optgroup>`:''}</select></label>${legacy?'':syll.url?`<small class="subtle">Based on <a href="${esc(syll.url)}" target="_blank" rel="noopener noreferrer">${esc(syll.cycle)}</a> · verify new notices.</small>`:'<small class="subtle">Existing exam sections only; detailed syllabus not yet reviewed.</small>'}`;
  }
  const prior=[...new Set([...studyPreviousSubjects(exam),...preserved])];
  return `<label class="field">Subject<input name="subject" required maxlength="120" list="studySubjectSuggestions" placeholder="Enter syllabus subject" value="${esc(same?old.subject||'':'')}"><datalist id="studySubjectSuggestions">${prior.map(v=>`<option value="${esc(v)}"></option>`).join('')}</datalist><small class="subtle">No verified subject list available. Enter the subject you are studying.</small></label>`;
