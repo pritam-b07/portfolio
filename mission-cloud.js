@@ -123,5 +123,10 @@
     if(!res.ok)throw Error(result.error||'AI generation failed.');
     return result;
   }
-  window.MissionCloud={enabled,configured,start,save,retry,reload,signOut,accountInfo,header,compare,openDeleteProfile,examPatterns,generateRoutine};
+  function resourceSession(){if(!ready||!account)throw Error('Sign in first.');const ticket=generation,id=account.id;return {id,check(){if(!ready||ticket!==generation||account?.id!==id)throw Error('Account changed. Sign in again.');}};}
+  function resourceError(err){if(['PGRST202','42P01','42883','PGRST205'].includes(err?.code))return Error('The shared resource database is awaiting administrator setup.');return err||Error('Resource request failed.');}
+  async function listResources(query){const session=resourceSession();const [rows,role]=await Promise.all([client.rpc('xampilot_list_resources',query),client.rpc('xampilot_is_resource_admin')]);session.check();if(rows.error)throw resourceError(rows.error);if(role.error)throw resourceError(role.error);return {rows:rows.data,admin:role.data===true};}
+  async function setResourceProgress(id,progress){const session=resourceSession();const r=await client.from('xampilot_resource_progress').upsert({user_id:session.id,resource_id:id,bookmarked:progress.bookmarked===true,reading_status:progress.reading_status},{onConflict:'user_id,resource_id'});session.check();if(r.error)throw resourceError(r.error);}
+  async function saveResource(id,payload){const session=resourceSession();const role=await client.rpc('xampilot_is_resource_admin');session.check();if(role.error||role.data!==true)throw Error('Only resource administrators can publish or edit shared resources.');const q=client.from('xampilot_resources');const r=await (id?q.update(payload).eq('id',id):q.insert(payload)).select('id').single();session.check();if(r.error)throw resourceError(r.error);}
+  window.MissionCloud={enabled,configured,start,save,retry,reload,signOut,accountInfo,header,compare,openDeleteProfile,examPatterns,generateRoutine,listResources,setResourceProgress,saveResource};
 })();
