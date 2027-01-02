@@ -537,3 +537,46 @@ input[placeholder="HH:MM:SS"] { font-variant-numeric:tabular-nums; }
   .dash-statistics .bar-val { font-size:clamp(7px,2.2vw,10px); }
   .metric .num.duration-num { font-size:clamp(17px,5vw,24px); }
 }
+
+/* Data-driven study guidance and opt-in comparison rankings. */
+.focus-summary { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:20px; border-left:4px solid var(--dash-amber); background:linear-gradient(110deg,#fffdf8,#fff 64%); }
+.focus-summary-copy { flex:1; min-width:0; }
+.focus-kicker { color:#805919; font-size:10px; font-weight:750; letter-spacing:.08em; margin-bottom:6px; }
+.focus-summary h2 { font-size:20px; margin:0 0 5px; overflow-wrap:anywhere; }
+.focus-summary p { color:var(--muted); font-size:12px; margin:0 0 5px; overflow-wrap:anywhere; }
+.focus-summary strong { color:#245787; font-size:12px; font-weight:650; display:block; }
+.focus-summary .btn { flex:none; }
+.focus-plan { background:linear-gradient(115deg,#f4f8fa 0%,#fff 70%); border-color:#dae3e7; }
+.focus-plan-row { display:grid; grid-template-columns:30px minmax(0,1fr) auto; align-items:start; gap:13px; padding:12px 0; border-top:1px solid #e3e8e8; }
+.focus-plan-row:last-child { padding-bottom:0; }
+.focus-order { border-radius:10px; background:#e5eef4; color:#245787; display:grid; place-items:center; height:30px; font-weight:750; font-variant-numeric:tabular-nums; }
+.focus-plan-row strong { display:block; font-size:13px; overflow-wrap:anywhere; }
+.focus-plan-row p { font-size:12px; color:var(--muted); margin:4px 0 0; }
+.focus-duration { font-variant-numeric:tabular-nums; color:#245787; font-weight:750; font-size:14px; white-space:nowrap; }
+.focus-section-heading { margin:24px 0 12px; }
+.focus-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.focus-card { display:flex; flex-direction:column; align-items:flex-start; gap:8px; }
+.focus-card.focus-first { border-color:#e7c27d; box-shadow:0 3px 12px #bd7d1814; }
+.focus-card-top { display:flex; gap:8px; align-items:center; flex-wrap:wrap; min-height:26px; }
+.focus-card h2 { margin:0; font-size:17px; overflow-wrap:anywhere; }
+.focus-card p { font-size:12px; margin:0; overflow-wrap:anywhere; }
+.focus-evidence { color:var(--muted); }
+.focus-card .focus-action { color:#34464a; margin-bottom:5px; }
+.focus-action strong { display:block; font-size:11px; color:#245787; margin-bottom:3px; }
+.focus-card .btn { margin-top:auto; }
+.focus-note,.leaderboard .leaderboard-note { color:var(--muted); font-size:11px; line-height:1.6; margin:12px 0 0; }
+.leader-rank { display:inline-flex; align-items:center; justify-content:center; min-width:35px; padding:5px 8px; border-radius:8px; background:#edf1f0; color:#455855; font-weight:750; font-variant-numeric:tabular-nums; }
+.leader-rank.leader-first { background:#fbebcb; color:#805919; }
+.leaderboard .leader-you { background:#eaf3f8; }
+.leaderboard .leader-you:hover { background:#e0edf5; }
+.leaderboard .leader-you td:first-child { border-left:3px solid #245787; }
+.leader-value { color:#245787; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.leaderboard-kpis .metric .num { overflow-wrap:anywhere; }
+@media(max-width:620px) {
+ .focus-summary { align-items:flex-start; flex-direction:column; gap:12px; margin-bottom:14px; }
+ .focus-summary h2 { font-size:18px; }
+ .focus-grid { grid-template-columns:1fr; }
+ .focus-plan-row { grid-template-columns:26px minmax(0,1fr); gap:9px; }
+ .focus-order { height:26px; }
+ .focus-duration { grid-column:2; font-size:12px; }
+}
