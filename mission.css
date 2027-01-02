@@ -514,3 +514,26 @@ footer { border-color:#e5e7df; color:#6a7670; }
 .auth-logo .mark { margin:0; width:58px; height:58px; }
 .auth-wordmark { font-family:var(--heading); font-size:clamp(27px,3.2vw,42px); font-weight:800; line-height:1; letter-spacing:-.05em; color:#fff; }
 @media(max-width:620px) { .auth-logo { margin-bottom:16px; gap:9px; } .auth-logo .mark { width:42px; height:42px; } .auth-wordmark { font-size:29px; } }
+
+/* Elapsed durations: keep full HH:MM:SS visible and align digits. */
+.duration-num,.dash-big,.dash-total strong,.dash-period,.bar-val,.progress-val {
+  font-variant-numeric:tabular-nums;
+}
+.dash-big { font-size:clamp(24px,3.2vw,42px); letter-spacing:-.055em; }
+.dash-big span { display:block; margin-top:5px; font-size:12px; }
+.dash-total strong { font-size:clamp(16px,1.8vw,24px); letter-spacing:-.04em; white-space:nowrap; }
+.dash-study { gap:12px; }
+.dash-statistics .bar-chart { padding:0 2px; gap:3px; }
+.dash-statistics .bar-val { font-size:clamp(7px,.8vw,11px); letter-spacing:-.04em; white-space:nowrap; }
+.dash-routine .progress-val { width:68px; }
+.month-card .progress-val { width:auto; max-width:52%; overflow-wrap:anywhere; }
+.metric .num.duration-num { font-size:clamp(18px,2.1vw,28px); letter-spacing:-.04em; }
+.orbit-legend strong { overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.setting-row input[data-setting="target"] { width:112px; font-variant-numeric:tabular-nums; }
+input[placeholder="HH:MM:SS"] { font-variant-numeric:tabular-nums; }
+@media(max-width:620px) {
+  .dash-big { font-size:clamp(24px,7vw,40px); }
+  .dash-total strong { font-size:clamp(15px,4vw,21px); }
+  .dash-statistics .bar-val { font-size:clamp(7px,2.2vw,10px); }
+  .metric .num.duration-num { font-size:clamp(17px,5vw,24px); }
+}
