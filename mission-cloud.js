@@ -112,5 +112,16 @@
     dialog.showModal();password.focus();
   }
   async function examPatterns(){if(!ready||!account)throw Error('Sign in first.');const ticket=generation;const r=await client.from('exam_patterns').select('*').order('sort_order',{ascending:true});if(r.error)throw r.error;if(ticket!==generation||!ready)throw Error('Account changed.');return r.data;}
-  window.MissionCloud={enabled,configured,start,save,retry,reload,signOut,accountInfo,header,compare,openDeleteProfile,examPatterns};
+  async function generateRoutine(snapshot){
+    if(!ready||!account)throw Error('Sign in first.');
+    const ticket=generation,owner=account.id;
+    const {data,error}=await client.auth.getSession();
+    if(error||!data.session?.access_token||data.session.user.id!==owner||ticket!==generation||!ready)throw Error('Session changed. Sign in again.');
+    const res=await fetch('/api/ai-routine',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+data.session.access_token},body:JSON.stringify(snapshot)});
+    if(ticket!==generation||!ready)throw Error('Account changed.');
+    let result;try{result=await res.json();}catch{throw Error('The AI service is not deployed or is temporarily unavailable.');}
+    if(!res.ok)throw Error(result.error||'AI generation failed.');
+    return result;
+  }
+  window.MissionCloud={enabled,configured,start,save,retry,reload,signOut,accountInfo,header,compare,openDeleteProfile,examPatterns,generateRoutine};
 })();
