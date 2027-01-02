@@ -598,3 +598,15 @@ input[placeholder="HH:MM:SS"] { font-variant-numeric:tabular-nums; }
 .ai-routine-total{display:flex;justify-content:space-between;gap:12px;padding:14px 0 0;border-top:1px solid var(--line,#ddd);font-variant-numeric:tabular-nums}
 .ai-routine-alert{color:#a83b35;padding:12px;border:1px solid #dbb7b5;border-radius:9px}
 @media(max-width:620px){.ai-routine-totals{grid-template-columns:1fr}.ai-routine-totals>div{flex-direction:row;align-items:center;justify-content:space-between}.ai-routine-controls label:not(.ai-auto){flex-basis:100%}.ai-routine-controls input:not([type=checkbox]){max-width:none}.ai-block .focus-duration{font-size:12px}}
+
+/* Fast interaction: no staggered page animations or expensive full-viewport blur. */
+.topbar { background:#fff; backdrop-filter:none; }
+dialog::backdrop { backdrop-filter:none; }
+.content.page-enter > *, .content.page-enter .metric,
+.bar, .track i, .dash-study-track i { animation:none; }
+dialog[open], .auth-box { animation-duration:.12s; }
+.auth-brand .mark, .auth-brand h1 { animation:none; }
+.history-pagination { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding-top:14px; }
+@media (prefers-reduced-motion:reduce) { dialog[open], .auth-box { animation:none; } }
+
+#mockHistoryCard { scroll-margin-top:90px; }
