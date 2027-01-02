@@ -69,8 +69,10 @@ function studyIntelligence(exam='All',end=today()){
   const m=g.metrics,attempts=sum(m.valid,v=>v.s.attempted),reliable=m.count>=2&&attempts>=20,accGap=gap(m.acc,accuracyTarget),scoreGap=gap(m.avg,scoreTarget);
   if(!accGap&&!scoreGap)continue;
   const subjectTime=focusTime(study.filter(r=>examMatches(r.exam,g.exam)&&r.subject===g.subject));
-  const evidence=label(g)+' · '+m.count+' valid sectional '+(m.count===1?'test':'tests')+' · '+attempts+' attempts. Accuracy '+accuracyLabel(m)+' (target '+pct(accuracyTarget)+'), score '+pct(m.avg)+' (target '+pct(scoreTarget)+'). '+duration(subjectTime)+' logged under this subject.';
-  let action=reliable?(accGap?'Review incorrect answers by concept, practise accuracy without a timer, then repeat a timed sectional test.':'Practise timed question selection and review skipped questions, then repeat a comparable sectional test.'):'Take another comparable sectional test and review the mistakes before treating this as a persistent weakness.';
+  const unassigned=focusTime(state.study.filter(r=>focusRange(r,start,end)&&!r.exam&&r.subject===g.subject));
+  const coverageGap=gap(m.coverage,scoreTarget),accuracyFirst=accGap>=coverageGap&&accGap>0;
+  const evidence=label(g)+' · '+m.count+' valid sectional '+(m.count===1?'test':'tests')+' · '+attempts+' attempts. Accuracy '+accuracyLabel(m)+' (target '+pct(accuracyTarget)+'), score '+pct(m.avg)+' (target '+pct(scoreTarget)+'). '+duration(subjectTime)+' logged for this exam and subject.'+(unassigned?' '+duration(unassigned)+' additional subject time has no exam assigned.':'');
+  let action=reliable?(accuracyFirst?'Review incorrect answers by concept, practise accuracy without a timer, then repeat a timed sectional test.':'Practise timed question selection and review skipped questions, then repeat a comparable sectional test.'+(accGap?' Also review errors to protect accuracy.':'')):'Take another comparable sectional test and review the mistakes before treating this as a persistent weakness.';
   if(!attempts)action='Attempt a short diagnostic set in this subject, then log the result before judging accuracy.';
   add({key:'section:'+label(g),priority:(reliable?78:49)+Math.min(30,Math.max(accGap,scoreGap)*100),title:(reliable?'Focus on ':'Check your baseline in ')+g.subject,evidence,action,kind:'Sectional',page:'mocks',exam:g.exam,stage:g.stage,subject:g.subject,quality:reliable?'Repeated evidence':'Limited sample'});
  }
@@ -79,11 +81,11 @@ function studyIntelligence(exam='All',end=today()){
   const evidence=label(g)+' · '+m.count+' full '+(m.count===1?'mock':'mocks')+' · score '+pct(m.avg)+' / '+pct(scoreTarget)+' target · accuracy '+accuracyLabel(m)+' / '+pct(accuracyTarget)+' target · coverage '+pct(m.coverage)+'.';
   const hasSections=sections.some(s=>s.exam===g.exam&&(s.stage===g.stage||s.stage==='Unknown stage'));
   if(accGap||scoreGap){
-   const coverageLimited=m.coverage!=null&&m.coverage<scoreTarget;
-   let action=accGap?'Analyse wrong answers and practise the weakest tested sections before the next full mock.':coverageLimited?'Practise timed sets, prioritise questions you can solve confidently, and review skipped questions.':'Review the marks lost to wrong and skipped questions, then repeat a comparable timed mock.';
+   const coverageGap=gap(m.coverage,scoreTarget),coverageLimited=coverageGap>0&&coverageGap>accGap;
+   let action=coverageLimited?'Practise timed sets, prioritise questions you can solve confidently, and review skipped questions.'+(accGap?' Review wrong answers as well to improve accuracy.':''):accGap?'Analyse wrong answers and practise the weakest tested sections before the next full mock.':'Review the marks lost to wrong and skipped questions, then repeat a comparable timed mock.';
    if(!hasSections)action+=' Log a sectional diagnostic to identify which subject needs attention.';
    if(!reliable)action='Confirm this result with another comparable mock. '+action;
-   add({key:'full:'+label(g),priority:(reliable?68:44)+Math.min(30,Math.max(accGap,scoreGap)*100),title:accGap?'Improve accuracy in '+examLabel(g.exam):coverageLimited?'Improve question coverage in '+examLabel(g.exam):'Raise mock score in '+examLabel(g.exam),evidence,action,kind:'Full mock',page:'mocks',exam:g.exam,stage:g.stage,quality:reliable?'Repeated evidence':'Limited sample'});
+   add({key:'full:'+label(g),priority:(reliable?68:44)+Math.min(30,Math.max(accGap,scoreGap)*100),title:coverageLimited?'Improve question coverage in '+examLabel(g.exam):accGap?'Improve accuracy in '+examLabel(g.exam):'Raise mock score in '+examLabel(g.exam),evidence,action,kind:'Full mock',page:'mocks',exam:g.exam,stage:g.stage,quality:reliable?'Repeated evidence':'Limited sample'});
   }
   const timed=m.valid.map(v=>({actual:Number(v.r.minutes),expected:Number(v.r.expected)})).filter(v=>Number.isFinite(v.actual)&&v.actual>0&&Number.isFinite(v.expected)&&v.expected>0);
   const overruns=timed.filter(v=>v.actual>v.expected),ratio=timed.length?sum(timed,v=>v.actual)/sum(timed,v=>v.expected):0;
@@ -216,7 +218,7 @@ function rankNumber(r,key){
  if(kind==='duration')return Math.round(n*3600); // ties at visible HH:MM:SS precision
  return n;
 }
-function rankDisplay(r,key){if(rankNumber(r,key)==null)return '—';return rankingMetrics[key].kind==='percent'?pct(Number(r[key])):rankingMetrics[key].kind==='duration'?duration(r[key]):String(r[key]);}
+function rankDisplay(r,key){if(rankNumber(r,key)==null)return '—';return rankingMetrics[key].kind==='percent'?pct(Number(r[key])):rankingMetrics[key].kind==='duration'?'≈ '+duration(r[key]):String(r[key]);}
 function rankedParticipants(rows,key='average_score'){
  key=rankMetric(key);
  const list=rows.map(r=>({...r,rankValue:rankNumber(r,key)})).sort((a,b)=>a.rankValue==null?(b.rankValue==null?String(a.display_name).localeCompare(String(b.display_name)):1):b.rankValue==null?-1:b.rankValue-a.rankValue||String(a.display_name).localeCompare(String(b.display_name)));
@@ -240,7 +242,7 @@ function renderLeaderboard(rows,key=compareFilter.rank){
  <section class="card leaderboard"><div class="head"><div><h2>Community leaderboard</h2><p>Ranked by ${esc(rankingMetrics[key].label.toLowerCase())} · ${comparisonDays()} days · ${esc(compareFilter.exam==='All'?'All exams':examLabel(compareFilter.exam))}</p></div></div>
  ${own&&!peers.length?'<p class="subtle">You are currently the only visible participant. Rankings will become meaningful as other users opt in and log results.</p>':''}
  ${table(['Rank','Display name',...columns.map(k=>labels[k]+(k===key?' ↓':''))],rankRows,'No opted-in participants yet.')}
- <p class="leaderboard-note">Highest value ranks first. Equal displayed values share the same rank; missing metrics remain unranked. Full-mock scores, accuracy and coverage are based on logged valid full mocks; fewer than three are marked as a small sample. Study time covers all exams regardless of the mock exam filter. Results are self-reported, may include estimated counts and different exam stages, and are not official examination ranks.</p></section>`;
+ <p class="leaderboard-note">Highest value ranks first. Equal displayed values share the same rank; missing metrics remain unranked. Full-mock scores, accuracy and coverage are based on logged valid full mocks; fewer than three are marked as a small sample. Study time covers all exams regardless of the mock exam filter and is approximate (server rounds to 0.01 hour). Results are self-reported, may include estimated counts and different exam stages, and are not official examination ranks.</p></section>`;
 }
 async function loadComparison(){const el=$('comparisonResults');if(!el||!state.profile?.shareComparison)return;let ticket=++compareRequest,owner=window.MissionCloud?.accountInfo();try{if(!owner?.enabled||!owner.ready)throw Error('Sign in to view community comparisons.');let rows=await window.MissionCloud.compare(comparisonDays(),compareFilter.exam);if(ticket!==compareRequest||view!=='compare'||el!==$('comparisonResults')||owner.generation!==window.MissionCloud.accountInfo().generation)return;if(!Array.isArray(rows))throw Error('Comparison response was unavailable.');el.innerHTML=renderLeaderboard(rows);}catch(err){if(ticket===compareRequest&&el===$('comparisonResults'))el.innerHTML=`<section class="card compare-empty"><h2>Comparison unavailable</h2><p>${esc(err.message||'Unable to load comparison data.')}</p><button class="btn" data-action="compare-refresh">Try again</button></section>`;}}
 document.addEventListener('input',e=>{if(e.target.closest('#profileForm')&&['name','displayName','avatar'].includes(e.target.name))updateAvatarPreview();});
