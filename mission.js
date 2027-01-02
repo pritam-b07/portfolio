@@ -310,8 +310,17 @@ function studySyllabus(exam){
  const items=[...new Set(patternCatalog.filter(p=>examMatches(p.exam,key)).flatMap(p=>Object.keys(p.sections||{})))];
  return {cycle:'',url:'',groups:items.length?[group('Existing exam sections (not yet syllabus-reviewed)',items)]:[]};
 }
+const mockStudySubject='Mock Test';
+// Mock practice is a study activity, not an official scored syllabus subject.
+function studySubjectGroups(exam){
+ const groups=studySyllabus(exam).groups;
+ if(!groups.length)return [];
+ return groups.some(g=>g.label==='Core subjects')
+  ?groups.map(g=>g.label==='Core subjects'?group(g.label,[...g.items,mockStudySubject]):g)
+  :[cg([mockStudySubject]),...groups];
+}
 function studyCatalogSubjects(exam){
- return [...new Set(studySyllabus(exam).groups.flatMap(g=>g.items))];
+ return [...new Set(studySubjectGroups(exam).flatMap(g=>g.items))];
 }
 function studyPreviousSubjects(exam){
  return [...new Set([...cleanPersonalPatterns(state.profile?.personalPatterns).filter(p=>examMatches(p.exam,exam)).map(p=>p.subject),...state.study.filter(r=>r.exam&&examMatches(r.exam,exam)).map(r=>r.subject)].filter(x=>typeof x==='string'&&x.trim()))];
@@ -325,12 +334,12 @@ function studySubjectControl(exam,old=null){
  if(!exam&&!legacy)return '<label class="field">Subject<select name="subject" disabled required><option value="">Choose an exam first</option></select></label>';
  if(legacy||catalog.length){
   const selected=same?old.subject:'',syll=studySyllabus(exam);
-  const seen=new Set(),groups=legacy?[group('Previous study categories',subjects)]:syll.groups;
+  const seen=new Set(),groups=legacy?[cg([mockStudySubject]),group('Previous study categories',subjects)]:studySubjectGroups(exam);
   const options=groups.map(g=>{const items=g.items.filter(x=>!seen.has(x)&&seen.add(x));return items.length?`<optgroup label="${esc(g.label)}">${mockOptions(items,selected)}</optgroup>`:'';}).join('');
   const historical=preserved.filter(x=>!seen.has(x));
   return `<label class="field">Subject<select name="subject" required><option value="">Select subject</option>${options}${historical.length?`<optgroup label="Previously recorded subject">${mockOptions(historical,selected)}</optgroup>`:''}</select></label>${legacy?'':syll.url?`<small class="subtle">Based on <a href="${esc(syll.url)}" target="_blank" rel="noopener noreferrer">${esc(syll.cycle)}</a> · verify new notices.</small>`:'<small class="subtle">Existing exam sections only; detailed syllabus not yet reviewed.</small>'}`;
  }
- const prior=[...new Set([...studyPreviousSubjects(exam),...preserved])];
+ const prior=[...new Set([mockStudySubject,...studyPreviousSubjects(exam),...preserved])];
  return `<label class="field">Subject<input name="subject" required maxlength="120" list="studySubjectSuggestions" placeholder="Enter syllabus subject" value="${esc(same?old.subject||'':'')}"><datalist id="studySubjectSuggestions">${prior.map(v=>`<option value="${esc(v)}"></option>`).join('')}</datalist><small class="subtle">No verified subject list available. Enter the subject you are studying.</small></label>`;
 }
 function openStudyForm(old=null){
@@ -339,7 +348,7 @@ function openStudyForm(old=null){
  editing={k:'study',id:old?.id||null,study:true,old};
  const exam=canonicalExam(old?.exam||'');
  $('formTitle').textContent=old?'Edit study session':'Add study session';
- $('formHint').textContent=window.MissionCloud?.enabled?'Entries sync to your private account.':'Entries stay in this browser.';
+ $('formHint').textContent=(window.MissionCloud?.enabled?'Entries sync to your private account.':'Entries stay in this browser.')+' Mock Test logs study time only; log scores separately in Mock Test.';
  $('fields').innerHTML=`<div class="formgrid">
  ${smartMockField('date','Study date','date',old?.date||(view==='study'?filter.date:today()),'required')}
  <label class="field">Exam<select name="exam" ${old&&!old.exam?'':'required'}><option value="">${old&&!old.exam?'Not specified (previous session)':'Select exam'}</option>${mockOptions(opts,exam,true)}</select></label>
@@ -357,7 +366,7 @@ function validateStudySession(data,old=null){
  if(!subject||subject.length>120)return {error:'Enter or select a valid study subject.'};
  const catalog=studyCatalogSubjects(exam);
  const existing=old&&canonicalExam(old.exam||'')===exam&&old.subject===subject;
- if((legacy&&!subjects.includes(subject)&&!existing)||(catalog.length&&!catalog.includes(subject)&&!existing))return {error:'Choose a subject from this exam.'};
+ if((legacy&&subject!==mockStudySubject&&!subjects.includes(subject)&&!existing)||(catalog.length&&!catalog.includes(subject)&&!existing))return {error:'Choose a subject from this exam.'};
  if(!dateOK(date)||!Number.isFinite(hours)||hours<1/3600||hours>24)return {error:'Enter a study date and duration between 00:00:01 and 24:00:00.'};
  return {exam,subject,date,hours,notes:String(data.notes||'').trim()};
 }
