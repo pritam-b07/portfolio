@@ -128,6 +128,8 @@ function focusAction(r){return `<button class="btn small" data-page="${esc(r.pag
 // AI chooses the subjects, order, task and time allocation. Only facts and validation are computed locally.
 let routineBusy=null,routineError='',routineAttempt='',routineTimer=null;
 function routinePrefs(){const p=state.aiDailyRoutine;return p&&typeof p==='object'?p:{};}
+function routineQuotaDay(){return new Date(Date.now()+19800000).toISOString().slice(0,10);}
+function routineLimited(p=routinePrefs()){return p.quotaDate===routineQuotaDay();}
 function routineSnapshot(scope=focusExam,date=today()){
  const p=routinePrefs(),override=p.overrideDate===date&&Number.isInteger(p.overrideSeconds)&&p.overrideSeconds>=0&&p.overrideSeconds<=86400?p.overrideSeconds:null;
  const targetSeconds=override??Math.round(state.settings.target*3600),loggedSeconds=Math.round(focusTime(state.study.filter(r=>r.date===date))*3600),remainingSeconds=Math.max(0,targetSeconds-loggedSeconds);
@@ -159,22 +161,28 @@ function routineSnapshot(scope=focusExam,date=today()){
 }
 function routineValid(plan,s){return !!(plan&&typeof plan.summary==='string'&&plan.summary.trim()&&plan.summary.length<=650&&Array.isArray(plan.blocks)&&plan.blocks.length>=1&&plan.blocks.length<=10&&plan.blocks.every(b=>b&&s.data.exams.some(e=>e.exam===b.exam&&e.subjects.includes(b.subject))&&['Learn','Practice','Revision','Full mock','Sectional mock','Mock analysis','CBAT'].includes(b.activity)&&Number.isInteger(b.minutes)&&b.minutes>0&&typeof b.task==='string'&&b.task.trim()&&b.task.length<=420&&typeof b.reason==='string'&&b.reason.trim()&&b.reason.length<=420)&&sum(plan.blocks,b=>b.minutes)===s.data.budgetMinutes);}
 function routineCard(){
- const s=routineSnapshot(),p=routinePrefs(),cached=p.planDate===today()&&p.scope===focusExam&&p.signature===s.signature&&routineValid(p.plan,s),valid=!!cached,hasOld=p.planDate===today()&&p.scope===focusExam&&p.plan?.blocks?.length;
- const busy=!!routineBusy,error=routineError;
- const rows=valid?p.plan.blocks.map((b,i)=>{const sec=b.minutes*60-(i===p.plan.blocks.length-1?s.data.budgetMinutes*60-s.remainingSeconds:0);return `<div class="focus-plan-row ai-block"><span class="focus-order">${i+1}</span><div><div class="ai-block-meta">${esc(examLabel(b.exam))} · ${esc(b.activity)}</div><strong>${esc(b.subject)}</strong><p>${esc(b.task)}</p><small>${esc(b.reason)}</small></div><span class="focus-duration">${duration(sec,1)}</span></div>`}).join(''):'';
+ const s=routineSnapshot(),p=routinePrefs(),cached=p.planDate===today()&&p.scope===focusExam&&p.signature===s.signature&&routineValid(p.plan,s),valid=!!cached;
+ const priorMinutes=Array.isArray(p.plan?.blocks)?sum(p.plan.blocks,b=>Number.isInteger(b?.minutes)?b.minutes:0):0;
+ const hasOld=p.planDate===today()&&p.scope===focusExam&&priorMinutes>0&&priorMinutes<=1440&&routineValid(p.plan,{data:{...s.data,budgetMinutes:priorMinutes}});
+ const busy=!!routineBusy,limited=routineLimited(p),error=routineError|| (limited?p.quotaMessage||'Daily AI generation limit reached. Try again tomorrow (IST).':'');
+ const priorSeconds=Number.isInteger(p.planRemainingSeconds)&&p.planRemainingSeconds>0&&Math.ceil(p.planRemainingSeconds/60)===priorMinutes?p.planRemainingSeconds:priorMinutes*60;
+ const planSeconds=valid?s.remainingSeconds:priorSeconds;
+ const rows=(valid||hasOld)?p.plan.blocks.map((b,i)=>{const sec=b.minutes*60-(i===p.plan.blocks.length-1?priorMinutes*60-planSeconds:0);return `<div class="focus-plan-row ai-block"><span class="focus-order">${i+1}</span><div><div class="ai-block-meta">${esc(examLabel(b.exam))} · ${esc(b.activity)}</div><strong>${esc(b.subject)}</strong><p>${esc(b.task)}</p><small>${esc(b.reason)}</small></div><span class="focus-duration">${duration(sec,1)}</span></div>`}).join(''):'';
+ const previous=!valid&&hasOld?`<details class="ai-previous-plan" open><summary><strong>Previous AI routine — outdated</strong> · ${duration(priorSeconds,1)} original budget</summary><p class="subtle">For reference only. Your study data or available time changed. This is not a new allocation of your remaining daily hours.</p><p class="ai-routine-summary">${esc(p.plan.summary)}</p>${rows}</details>`:'';
  return `<section class="card focus-plan ai-routine"><div class="head"><div><h2>AI daily routine</h2><p>${esc(fdate(today()))} · Gemini 3.5 Flash-Lite</p></div>${chip(valid?'Up to date':busy?'Generating':hasOld?'Needs update':'Not generated',valid?'':'gray')}</div>
  <div class="ai-routine-totals"><div><span>Today's total study budget</span><strong>${duration(s.targetSeconds,1)}</strong></div><div><span>Already logged · all exams</span><strong>${duration(s.loggedSeconds,1)}</strong></div><div><span>Remaining study time</span><strong>${duration(s.remainingSeconds,1)}</strong></div></div>
  <div class="ai-routine-controls"><label>Available study time today (HH:MM:SS)<input id="aiRoutineTime" value="${duration(s.targetSeconds,1)}" ${durationAttrs} ${busy?'disabled':''}></label><button data-action="ai-time" class="btn" ${busy?'disabled':''}>Apply</button><button data-action="ai-reset-time" class="btn" ${busy?'disabled':''}>Use daily target</button></div>
  <p class="subtle">Changing today's budget does not change Settings. Logged study time is subtracted only once.</p>
- <div class="ai-routine-controls ai-routine-actions"><button class="btn primary" data-action="ai-generate" ${busy||!p.geminiConsent||!s.remainingSeconds||!s.data.exams.length?'disabled':''}>${busy?'Generating…':valid?'Regenerate routine':'Generate AI routine'}</button><label class="ai-auto"><input type="checkbox" data-ai-auto="true" ${p.auto===true&&p.geminiConsent===true?'checked':''} ${!p.geminiConsent?'disabled':''}> Auto-adjust when data changes</label></div>
+ <div class="ai-routine-controls ai-routine-actions"><button class="btn primary" data-action="ai-generate" ${busy||limited||!p.geminiConsent||!s.remainingSeconds||!s.data.exams.length?'disabled':''}>${busy?'Generating…':limited?'Daily limit reached':valid?'Regenerate routine':'Generate AI routine'}</button><label class="ai-auto"><input type="checkbox" data-ai-auto="true" ${p.auto===true&&p.geminiConsent===true?'checked':''} ${!p.geminiConsent?'disabled':''}> Auto-adjust when data changes</label></div>
  <label class="ai-auto ai-consent"><input type="checkbox" data-gemini-consent="true" ${p.geminiConsent===true?'checked':''} ${busy?'disabled':''}> I am 18 or older and agree to let Gemini process anonymized study summaries under its free-tier terms.</label>
  <p class="subtle">Google may use free-tier inputs and outputs to improve its products. Only public exam/subject labels, rounded scores and study-time summaries, revision counts and the remaining time budget are sent; custom labels, topic names, exact exam dates, account identity, notes and login credentials are not sent. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">Google Gemini terms</a>. Maximum 3 generation attempts per account per day (IST), including failures. Auto-adjust runs only while Study intelligence is open and data has changed.</p>
  ${error?`<p role="alert" class="ai-routine-alert">${esc(error)}</p>`:''}
  ${!s.remainingSeconds?'<p class="ai-routine-summary">Daily study budget reached. No further AI generation is needed.</p>':!s.data.exams.length?'<p class="ai-routine-summary">Choose a preferred exam with subjects before generating.</p>':valid?`<p class="ai-routine-summary">${esc(p.plan.summary)}</p>${rows}<div class="ai-routine-total"><strong>Total remaining study time</strong><strong>${duration(s.remainingSeconds,1)}</strong></div>`:busy?'<p role="status">AI is analysing your study history and creating your routine…</p>':hasOld?'<p class="ai-routine-summary">Your data or available time changed. Update the routine to get an AI plan for the new budget.</p>':'<p class="ai-routine-summary">Generate your personalized plan to see exactly what to study and for how long today. No rule-based plan is substituted.</p>'}
+ ${previous}
  </section>`;
 }
 async function generateRoutine(manual=false){
- if(routineBusy||view!=='intelligence')return;
+ if(routineBusy||view!=='intelligence'||routineLimited())return;
  const s=routineSnapshot(),owner=window.MissionCloud?.accountInfo(),scope=focusExam;
  if(!s.remainingSeconds||!s.data.exams.length||routinePrefs().geminiConsent!==true)return;
  if(!owner?.ready||!window.MissionCloud?.generateRoutine){routineError='Sign in to generate an AI routine.';render();return;}
@@ -187,12 +195,12 @@ async function generateRoutine(manual=false){
   const now=window.MissionCloud.accountInfo();
   if(now.generation!==owner.generation||now.userId!==owner.userId||!now.ready||scope!==focusExam||routineSnapshot().signature!==s.signature)return;
   if(!routineValid(result.plan,s))throw Error('AI returned an invalid time allocation. No routine was saved.');
-  state.aiDailyRoutine={...routinePrefs(),plan:result.plan,planDate:s.data.date,scope,signature:s.signature,model:result.model};persist();
- }catch(err){if(window.MissionCloud.accountInfo().generation===owner.generation)routineError=err.message||'AI generation failed.';}
+  state.aiDailyRoutine={...routinePrefs(),plan:result.plan,planDate:s.data.date,scope,signature:s.signature,model:result.model,planRemainingSeconds:s.remainingSeconds};persist();
+ }catch(err){if(window.MissionCloud.accountInfo().generation===owner.generation){routineError=err.message||'AI generation failed.';if(/daily limit of 3 AI generations|site-wide daily AI limit/i.test(routineError)){state.aiDailyRoutine={...routinePrefs(),quotaDate:routineQuotaDay(),quotaMessage:routineError};persist();}}}
  finally{if(routineBusy===ticket){routineBusy=null;if(view==='intelligence'&&window.MissionCloud.accountInfo().ready)render();}}
 }
 function maybeAutoRoutine(){
- clearTimeout(routineTimer);if(view!=='intelligence'||routineBusy||routinePrefs().auto!==true||routinePrefs().geminiConsent!==true)return;
+ clearTimeout(routineTimer);if(view!=='intelligence'||routineBusy||routinePrefs().auto!==true||routinePrefs().geminiConsent!==true||routineLimited())return;
  const s=routineSnapshot(),p=routinePrefs(),owner=window.MissionCloud?.accountInfo();
  if(!owner?.ready||!s.remainingSeconds||!s.data.exams.length||p.signature===s.signature&&p.planDate===today()&&p.scope===focusExam&&routineValid(p.plan,s)||routineAttempt===owner.userId+':'+s.signature)return;
  routineTimer=setTimeout(()=>{if(view==='intelligence'&&routinePrefs().auto===true&&routinePrefs().geminiConsent===true)void generateRoutine();},2000);
