@@ -75,9 +75,12 @@ export async function callGemini(data,snapshot,key,requestFetch=fetch){
   if(!plan)return reply({error:'AI returned an invalid time allocation. No routine was saved.'},502);
   return reply({plan,model:MODEL});
 }
+// Temporary feature pause. Re-enable alongside the frontend flag.
+const STUDY_INTELLIGENCE_ENABLED=false;
 export default async function handler(req){
- if(req.method==='GET')return reply({available:!!process.env.XAMPILOT_GEMINI_API_KEY,provider:'Google Gemini',model:MODEL});
+ if(req.method==='GET')return reply({available:STUDY_INTELLIGENCE_ENABLED&&!!process.env.XAMPILOT_GEMINI_API_KEY,provider:'Google Gemini',model:MODEL});
  if(req.method!=='POST')return reply({error:'Method not allowed.'},405);
+ if(!STUDY_INTELLIGENCE_ENABLED)return reply({error:'Study intelligence is temporarily disabled.'},503);
  if(!process.env.XAMPILOT_GEMINI_API_KEY)return reply({error:'Gemini is not configured. The site administrator must add the Gemini API key to Netlify.'},503);
  const token=req.headers.get('authorization')||'';
  if(!/^Bearer [A-Za-z0-9._~-]+$/.test(token)||token.length>8000)return reply({error:'Sign in to generate your routine.'},401);
