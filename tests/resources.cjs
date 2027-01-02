@@ -6,7 +6,7 @@ ctx.globalThis=ctx;vm.createContext(ctx);for(const file of ['exam-patterns.js','
 const run=v=>vm.runInContext(v,ctx);
 assert.equal(run('view'),'resources');
 assert(run("pages.some(p=>p[0]==='resources')"));assert(run("studyPage().includes('CBAT practice')"));
-assert(run("resourcePage().includes('Daily Important News')"));assert(run("resourcePage().includes('Current Affairs')"));assert(run("resourcePage().includes('PYQs')"));
+assert(run("resourcePage().includes('Daily Important News')"));assert(run("resourcePage().includes('Current Affairs')"));assert(run("resourcePage().includes('PYQ Library')"));assert.equal(run('resourcePayload().p_category'),'updates');run("chooseResourceCategory('pyq')");assert.equal(run('resourcePayload().p_exams.length'),0);assert(run("resourcePage().includes('Question papers')"));assert(!run("resourcePage().includes('data-resource-category=\"news\"')"));run("chooseResourceCategory('pyq:paper')");assert.equal(run('resourcePayload().p_category'),'pyq:paper');run("chooseResourceCategory('updates')");assert.equal(run('resourceFilter.exam'),'preferred');
 run("state.profile.preferredExams=['RRB JE / DMS','SSC CGL'];resourceFilter.page=2");
 assert.deepEqual(JSON.parse(JSON.stringify(run('resourcePayload().p_exams'))),['RRB JE','SSC CGL']);assert.equal(run('resourcePayload().p_offset'),40);assert.equal(run('resourcePayload().p_limit'),21);
 run("resourceFilter.exam='all';resourceFilter.mode='saved';resourceFilter.category='pyq';resourceFilter.year='2026';resourceFilter.subject='Mathematics'");

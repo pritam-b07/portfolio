@@ -98,3 +98,6 @@ Resources are server-filtered and paginated (20 per page). Links to candidate re
 sheets and notices are explicitly distinguished from public question papers. Only link
 to authorized public material. Seed entries are manually curated; scheduled news ingestion
 and generated summaries are not included in Phase 1. CBAT history is accessible in Daily study.
+
+### Dedicated PYQ Library
+Apply `supabase/migrations/202701020008_xampilot_pyq_library.sql` before deploying the updated Resources UI. This backward-compatible migration separates study updates from PYQs and provides server-side paper/archive/notice filters, with direct papers ordered first. It adds official 2026 paper links and archive collections without copying files or candidate response sheets. Bookmarks and access policies are preserved. The source catalog is manually curated; it is not an exhaustive inventory of all exam papers.

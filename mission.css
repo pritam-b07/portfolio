@@ -632,3 +632,5 @@ dialog[open], .auth-box { animation-duration:.12s; }
 .resource-edit-grid .resource-check input {width:auto;min-width:0;}
 #resourceEditError {color:#a43830;margin:10px 0;}
 @media(max-width:540px){.resource-edit-grid{grid-template-columns:1fr}.resource-filters{grid-template-columns:1fr 1fr}.resource-card .resource-footer{align-items:flex-start}.resource-reading{width:100%}}
+
+.resource-library-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}.resource-library-tab{text-align:left;display:grid;gap:5px;padding:17px 20px;border:1px solid var(--line);border-radius:14px;background:var(--surface,#fff);color:inherit;cursor:pointer;font:inherit}.resource-library-tab strong{font-size:17px}.resource-library-tab span{color:var(--muted);font-size:13px}.resource-library-tab.selected{border-color:#c48d2d;box-shadow:inset 4px 0 #efb24a;background:var(--surface,#fff)}.resource-heading h2{margin:0;font-size:19px}@media(max-width:540px){.resource-library-tab{padding:12px}.resource-library-tab strong{font-size:15px}.resource-library-tab span{font-size:11px}}
